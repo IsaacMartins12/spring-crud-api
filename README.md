@@ -1,143 +1,106 @@
 # Spring CRUD API
 
-A RESTful CRUD API built with **Spring Boot**, following a layered architecture and implementing **JWT-based authentication** with **Spring Security**.
+[![CI](https://github.com/IsaacMartins12/spring-crud-api/actions/workflows/ci.yml/badge.svg)](https://github.com/IsaacMartins12/spring-crud-api/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-This project was developed to practice backend development concepts commonly used in enterprise Java applications, including authentication, persistence, REST APIs, and clean architecture.
-
----
-
-## 🚀 Features
-
-- User CRUD operations
-- JWT Authentication
-- Spring Security integration
-- Password encryption with BCrypt
-- PostgreSQL database
-- Layered architecture
-- Global exception handling
-- RESTful API design
-- Maven dependency management
+A RESTful CRUD API built with **Spring Boot 3**, following a layered architecture with **JWT authentication** via **Spring Security**, **BCrypt** password hashing, and **PostgreSQL** persistence.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-- Java 17
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- PostgreSQL
-- JWT (JSON Web Token)
-- Maven
-
----
-
-## 📁 Project Structure
-
-```
-src/main/java
-├── controller
-├── exceptions
-├── model
-├── repository
-├── security
-└── service
-```
-
-### Architecture
-
-The project follows the classic layered architecture:
-
-- **Controller** → Handles HTTP requests.
-- **Service** → Business rules.
-- **Repository** → Data access layer.
-- **Model** → Domain entities.
-- **Security** → JWT authentication and authorization.
-- **Exceptions** → Centralized exception handling.
+- Product CRUD endpoints (`/api/produtos`) protected by JWT authentication
+- User registration and login (`/auth/register`, `/auth/login`) with BCrypt password hashing
+- Stateless Spring Security filter chain (`JwtAuthFilter`)
+- Global exception handling (`GlobalExceptionHandler`)
+- Environment-based database configuration (`application.properties` + `.env.example` + Docker Compose)
+- Unit tests with JUnit 5 & Mockito + GitHub Actions CI
 
 ---
 
-## 🔐 Authentication
+## Tech Stack
 
-Authentication is implemented using **JWT (JSON Web Tokens)**.
+- **Java 17** & **Spring Boot 3.4**
+- **Spring Security** & **JJWT (JWT)**
+- **Spring Data JPA** & **PostgreSQL 16**
+- **JUnit 5** & **Mockito**
+- **Maven** & **Docker Compose**
 
-### Register
+---
 
-```
-POST /auth/register
-```
+## Project Structure
 
-### Login
-
-```
-POST /auth/login
-```
-
-After a successful login, the API returns a JWT token that must be sent in the Authorization header.
-
-```
-Authorization: Bearer <token>
+```text
+src/
+├── main/
+│   ├── java/com/example/userapi/
+│   │   ├── controller/     # AuthController, ProdutoController
+│   │   ├── exceptions/     # GlobalExceptionHandler, RecursoNaoEncontradoException
+│   │   ├── model/          # Produto, Usuario
+│   │   ├── repository/     # ProdutoRepository, UsuarioRepository
+│   │   ├── security/       # JwtAuthFilter, JwtUtil, SecurityConfig
+│   │   └── service/        # ProdutoService, UsuarioService, UsuarioDetailsService
+│   └── resources/
+│       └── application.properties
+└── test/
+    └── java/com/example/userapi/
+        ├── security/       # JwtUtilTest
+        └── service/        # ProdutoServiceTest, UsuarioServiceTest
 ```
 
 ---
 
-## 📌 Example Endpoints
+## API Endpoints
+
+### Authentication (Public)
 
 | Method | Endpoint | Description |
-|---------|----------|-------------|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Authenticate user |
-| GET | `/users` | List users |
-| GET | `/users/{id}` | Get user by ID |
-| POST | `/users` | Create user |
-| PUT | `/users/{id}` | Update user |
-| DELETE | `/users/{id}` | Delete user |
+|--------|----------|-------------|
+| `POST` | `/auth/register` | Register a new user (`{"username": "...", "password": "..."}`) |
+| `POST` | `/auth/login` | Authenticate user and return `{"token": "<jwt>"}` |
+
+### Products (Requires `Authorization: Bearer <token>`)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/produtos` | List all products |
+| `GET` | `/api/produtos/{id}` | Get product by ID |
+| `POST` | `/api/produtos` | Create product (`{"nome": "...", "preco": 99.90}`) |
+| `DELETE` | `/api/produtos/{id}` | Delete product by ID |
 
 ---
 
-## ⚙️ Running the Project
+## Running Locally
 
-Clone the repository
+### Prerequisites
+- Java 17+
+- Docker & Docker Compose (for PostgreSQL)
 
-```bash
-git clone https://github.com/yourusername/spring-crud-api.git
-```
-
-Navigate to the project
+### Setup
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/IsaacMartins12/spring-crud-api.git
 cd spring-crud-api
+
+# 2. Configure environment variables (optional — defaults match docker-compose.yml)
+cp .env.example .env
+
+# 3. Start PostgreSQL
+docker compose up -d
+
+# 4. Run the application
+./mvnw spring-boot:run
 ```
 
-Configure your PostgreSQL database inside:
-
-```
-src/main/resources/application.properties
-```
-
-Run the application
+### Running Tests
 
 ```bash
-mvn spring-boot:run
+./mvnw test
 ```
 
 ---
 
-## 📚 What I Practiced
+## License
 
-- Spring Boot fundamentals
-- REST API development
-- Dependency Injection
-- Spring Security
-- JWT Authentication
-- Password hashing with BCrypt
-- Repository pattern
-- Layered Architecture
-- Exception handling
-- PostgreSQL integration
-
----
-
-## 📄 License
-
-This project was created for educational purposes and portfolio demonstration.
+Licensed under the [MIT License](LICENSE).

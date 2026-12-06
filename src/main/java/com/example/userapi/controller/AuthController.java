@@ -33,11 +33,10 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> request){
 
         Optional<Usuario> usuario = usuarioService.buscarPorUsername(request.get("username"));
-        if (usuario.isPresent() && usuario.get().getPassword().equals(request.get("password"))) {
-          String token = JwtUtil.generateToken(usuario.get().getUsername());
+        if (usuario.isPresent() && usuarioService.verificarSenha(request.get("password"), usuario.get().getPassword())) {
+            String token = JwtUtil.generateToken(usuario.get().getUsername());
             return ResponseEntity.ok(Map.of("token", token));
-           
-        } 
+        }
         return ResponseEntity.status(401).body("Credenciais inválidas");    
     }
     
